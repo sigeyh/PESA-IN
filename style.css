@@ -1070,3 +1070,117 @@ body.form-page .app-main {
 .pay-btn-top-gap { margin-top: 18px; }
 .pay-btn-small-gap { margin-top: 10px; }
 
+/* =============================================
+   LOAN CALCULATION LOADER (disbursement page)
+   ============================================= */
+.loan-loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: linear-gradient(160deg, #0a3d16 0%, #115524 35%, #1a7a35 70%, #22924a 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity .5s ease, visibility .5s ease;
+}
+
+.loan-loader-overlay.loader-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loan-loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+  gap: 14px;
+  animation: loaderFadeIn .6s ease forwards;
+}
+
+@keyframes loaderFadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Pulsing logo */
+.loader-logo-pulse {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  margin-bottom: 8px;
+}
+
+.loader-logo-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid rgba(127, 255, 170, 0.25);
+  border-top-color: #7fffaa;
+  animation: spin 1s linear infinite;
+}
+
+.loader-logo-inner {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: -1px;
+  backdrop-filter: blur(4px);
+}
+
+.loader-title {
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.loader-subtitle {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: .82rem;
+  margin: 0;
+  min-height: 1.4em;
+  transition: opacity .25s ease;
+}
+
+/* Progress track */
+.loader-progress-track {
+  width: 220px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 100px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.loader-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #7fffaa, #40e070, #7fffaa);
+  background-size: 200% 100%;
+  border-radius: 100px;
+  transition: width .3s ease;
+  animation: shimmer 1.5s ease infinite;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.loader-percent {
+  color: #7fffaa;
+  font-size: .85rem;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 0.5px;
+}

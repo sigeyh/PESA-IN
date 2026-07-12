@@ -17,8 +17,24 @@
 </head>
 <body class="app-shell form-page">
 
+  <!-- ===== LOAN CALCULATION LOADER ===== -->
+  <div class="loan-loader-overlay" id="loanLoader">
+    <div class="loan-loader-card">
+      <div class="loader-logo-pulse">
+        <div class="loader-logo-ring"></div>
+        <div class="loader-logo-inner">P</div>
+      </div>
+      <h3 class="loader-title">Analyzing Your Profile</h3>
+      <p class="loader-subtitle" id="loaderStatusText">Verifying credit information…</p>
+      <div class="loader-progress-track">
+        <div class="loader-progress-fill" id="loaderProgressBar"></div>
+      </div>
+      <p class="loader-percent" id="loaderPercent">0%</p>
+    </div>
+  </div>
+
   <!-- HEADER -->
-  <header class="form-header">
+  <header class="form-header" style="display:none;" id="disbursementHeader">
     <button class="back-btn" onclick="window.location.href='work-income.html'" aria-label="Go back">
       <svg width="20" height="20" fill="none" stroke="#222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
         <polyline points="15 18 9 12 15 6"/>
@@ -29,7 +45,7 @@
   </header>
 
   <!-- MAIN -->
-  <main class="app-main form-main">
+  <main class="app-main form-main" style="display:none;" id="disbursementMain">
 
     <!-- Disclaimer -->
     <p class="form-disclaimer">Choose your final disbursement options. Funds will be sent instantly upon final approval.</p>

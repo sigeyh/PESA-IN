@@ -222,6 +222,59 @@ function handlePaymentSuccess(offer, phone) {
 
 // ── DOMContentLoaded: initialise page ────────────────────────────────────────
 window.addEventListener('DOMContentLoaded', () => {
+
+  // ── 5-SECOND LOADER SEQUENCE ──────────────────────────────────────────────
+  const LOADER_DURATION = 5000; // ms
+  const loaderOverlay  = document.getElementById('loanLoader');
+  const loaderBar      = document.getElementById('loaderProgressBar');
+  const loaderPercent  = document.getElementById('loaderPercent');
+  const loaderStatus   = document.getElementById('loaderStatusText');
+  const headerEl       = document.getElementById('disbursementHeader');
+  const mainEl         = document.getElementById('disbursementMain');
+
+  const STATUS_STEPS = [
+    { at: 0,    text: 'Verifying credit information…' },
+    { at: 15,   text: 'Checking repayment history…' },
+    { at: 30,   text: 'Calculating risk score…' },
+    { at: 50,   text: 'Determining loan limit…' },
+    { at: 70,   text: 'Reviewing eligibility criteria…' },
+    { at: 85,   text: 'Preparing your offer…' },
+    { at: 95,   text: 'Almost ready…' },
+  ];
+
+  let loaderStart = Date.now();
+  let lastStepIdx = -1;
+
+  function tickLoader() {
+    const elapsed = Date.now() - loaderStart;
+    const progress = Math.min(100, Math.round((elapsed / LOADER_DURATION) * 100));
+
+    if (loaderBar)     loaderBar.style.width = progress + '%';
+    if (loaderPercent) loaderPercent.textContent = progress + '%';
+
+    // Update status text based on progress thresholds
+    for (let i = STATUS_STEPS.length - 1; i >= 0; i--) {
+      if (progress >= STATUS_STEPS[i].at && i !== lastStepIdx) {
+        lastStepIdx = i;
+        if (loaderStatus) loaderStatus.textContent = STATUS_STEPS[i].text;
+        break;
+      }
+    }
+
+    if (elapsed < LOADER_DURATION) {
+      requestAnimationFrame(tickLoader);
+    } else {
+      // Loading complete — reveal content
+      if (loaderOverlay) loaderOverlay.classList.add('loader-hidden');
+      if (headerEl) headerEl.style.display = '';
+      if (mainEl)   mainEl.style.display   = '';
+    }
+  }
+
+  requestAnimationFrame(tickLoader);
+
+  // ── (rest of page init continues below — runs immediately but hidden) ─────
+
   // Prefill M-PESA phone
   const phoneField = document.getElementById('disphone');
   const cachedPhone = localStorage.getItem('pesain_phone') || '';
