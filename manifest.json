@@ -1,0 +1,22 @@
+{
+  "name": "PesaIn – Fast Mobile Loans",
+  "short_name": "PesaIn",
+  "description": "Apply for up to KSh 150,000 in minutes. Instant M-PESA disbursement.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#10B981",
+  "orientation": "portrait",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["finance", "business"],
+  "lang": "en",
+  "dir": "ltr"
+}
