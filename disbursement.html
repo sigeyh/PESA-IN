@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PesaIn – Disbursement Details</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body class="app-shell form-page">
+
+  <!-- HEADER -->
+  <header class="form-header">
+    <button class="back-btn" onclick="window.location.href='work-income.html'" aria-label="Go back">
+      <svg width="20" height="20" fill="none" stroke="#222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+    <h1 class="form-header-title">Disbursement &amp; Limit</h1>
+    <div class="form-header-spacer"></div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="app-main form-main">
+
+    <!-- Disclaimer -->
+    <p class="form-disclaimer">Choose your final disbursement options. Funds will be sent instantly upon final approval.</p>
+
+    <!-- PROGRESS -->
+    <div class="progress-wrapper">
+      <div class="progress-track">
+        <div class="progress-fill pf-90"></div>
+        <div class="progress-node done pn-0">
+          <span class="node-label">Unlock 50%</span>
+        </div>
+        <div class="progress-node done pn-50">
+          <span class="node-label">Unlock 80%</span>
+        </div>
+        <div class="progress-node active pn-100">
+          <span class="node-label">Unlock 100%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Approved Loan Info Card -->
+    <div class="approved-offer-card">
+      <div class="offer-header">
+        <span class="offer-badge">✓ Approved Limit</span>
+        <h2 class="offer-amount" id="offerAmountDisplay">KSh ---</h2>
+      </div>
+      <div class="offer-details">
+        <div class="detail-row">
+          <span>Repayment Period</span>
+          <span class="detail-val" id="offerTermDisplay">-- Days</span>
+        </div>
+        <div class="detail-row">
+          <span>Service Fee</span>
+          <span class="detail-val" id="offerFeeDisplay">KSh --</span>
+        </div>
+        <div class="detail-row total">
+          <span>Total Repayment</span>
+          <span class="detail-val" id="offerTotalRepayDisplay">KSh --</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <form id="disbursementForm" class="info-form" novalidate>
+
+      <div class="field-group">
+        <label class="field-label">Disbursement Channel</label>
+        <button type="button" class="select-row" id="channelBtn" disabled>
+          <span class="select-placeholder selected" id="channelVal">M-PESA Classic (Registered SMS number)</span>
+          <!-- Lock icon indicating preselected network -->
+          <svg width="18" height="18" fill="none" stroke="#888" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="disphone">M-PESA Phone Number</label>
+        <input type="tel" class="text-input read-only-input" id="disphone" name="disphone" placeholder="Fetching number..." readonly/>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="termBtn">Desired Repayment Term</label>
+        <button type="button" class="select-row" id="termBtn">
+          <span class="select-placeholder" id="termVal">Desired Repayment Term</span>
+          <svg width="18" height="18" fill="none" stroke="#aaa" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="purposeBtn">Loan Purpose</label>
+        <button type="button" class="select-row" id="purposeBtn">
+          <span class="select-placeholder" id="purposeVal">Loan Purpose</span>
+          <svg width="18" height="18" fill="none" stroke="#aaa" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <button type="submit" class="next-btn" id="submitAppBtn">Submit Application</button>
+    </form>
+  </main>
+
+  <!-- ===== STK PUSH PAYMENT MODAL ===== -->
+  <div class="popup-overlay popup-hidden" id="paymentModal">
+    <div class="pay-modal-card">
+
+      <!-- State: WAITING (default) -->
+      <div id="payStateWaiting">
+        <div class="pay-modal-icon pay-icon-pulse">📲</div>
+        <h3 class="pay-modal-title">Pay Service Fee</h3>
+        <p class="pay-modal-sub">An M-PESA STK Push has been sent to</p>
+        <p class="pay-modal-phone" id="payModalPhone">07XXXXXXXX</p>
+        <p class="pay-modal-fee">KSh <span id="payModalFeeAmt">--</span></p>
+        <p class="pay-modal-instructions">Enter your M-PESA PIN to confirm payment and release your loan.</p>
+        <div class="pay-spinner-wrap">
+          <div class="pay-spinner"></div>
+          <span id="payCountdownDisplay">Waiting for payment… (59s)</span>
+        </div>
+        <button class="pay-modal-cancel" id="payCancelBtn" type="button">Cancel &amp; Go Back</button>
+      </div>
+
+      <!-- State: SUCCESS -->
+      <div id="payStateSuccess" class="popup-hidden">
+        <div class="pay-modal-icon pay-icon-success">✅</div>
+        <h3 class="pay-modal-title">Payment Confirmed!</h3>
+        <p class="pay-modal-sub">Your service fee has been received. Your loan is being processed and will be sent shortly.</p>
+        <div class="pay-success-details">
+          <div class="pay-detail-row"><span>Loan Amount</span><strong id="paySuccessAmt">KSh --</strong></div>
+          <div class="pay-detail-row"><span>Repayment Period</span><strong id="paySuccessTerm">-- Days</strong></div>
+          <div class="pay-detail-row"><span>Disbursement To</span><strong id="paySuccessPhone">--</strong></div>
+        </div>
+        <p class="pay-redirecting-text">Redirecting in <span id="payRedirectCountdown">3</span>s…</p>
+      </div>
+
+      <!-- State: FAILED -->
+      <div id="payStateFailed" class="popup-hidden">
+        <div class="pay-modal-icon">❌</div>
+        <h3 class="pay-modal-title">Payment Failed</h3>
+        <p class="pay-modal-sub" id="payFailReason">The M-PESA request was not completed. Please try again.</p>
+        <button class="next-btn pay-btn-top-gap" id="payRetryBtn" type="button">Try Again</button>
+        <button class="pay-modal-cancel pay-btn-small-gap" id="payFailCancelBtn" type="button">Cancel</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- BOTTOM SHEET (Select options) -->
+  <div class="sheet-overlay hidden" id="sheetOverlay" onclick="closeSheet()">
+    <div class="bottom-sheet" id="bottomSheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <h4 class="sheet-title" id="sheetTitle">Select an option</h4>
+      <ul class="sheet-options" id="sheetOptions"></ul>
+    </div>
+  </div>
+
+  <script src="disbursement.js"></script>
+</body>
+</html>

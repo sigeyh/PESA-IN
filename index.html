@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PesaIn – Fast Mobile Loans</title>
+  <meta name="description" content="PesaIn – Apply for up to KSh 150,000 in minutes. Instant M-PESA disbursement."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body class="app-shell">
+
+  <!-- ===== HEADER ===== -->
+  <header class="app-header">
+    <div class="header-logo-icon">W</div>
+    <span class="header-brand">Pesa<span class="brand-green">In</span></span>
+    <button class="icon-btn" aria-label="Support">
+      <svg width="20" height="20" fill="none" stroke="#444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+        <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- ===== SCROLLABLE CONTENT ===== -->
+  <main class="app-main">
+
+    <!-- GREEN HERO CARD -->
+    <section class="hero-card">
+      <!-- top row: text left, rocket right -->
+      <div class="hero-top-row">
+        <div class="hero-text-col">
+          <p class="hero-label">Maximum Amount</p>
+          <h2 class="hero-amount">KSh 150,000</h2>
+        </div>
+        <img
+          src="assets/rocket.png"
+          alt="Rocket" class="hero-rocket"
+        />
+      </div>
+      <!-- bottom row: two pills side by side -->
+      <div class="hero-pills-row">
+        <div class="meta-pill">
+          <span class="meta-dot"></span>
+          <div>
+            <div class="meta-key">Max term</div>
+            <div class="meta-val">91 Days</div>
+          </div>
+        </div>
+        <div class="meta-pill">
+          <span class="meta-dot"></span>
+          <div>
+            <div class="meta-key">Disbursement in</div>
+            <div class="meta-val">3–5 Minutes</div>
+          </div>
+        </div>
+      </div>
+      <!-- apply button -->
+      <button class="apply-btn" onclick="window.location.href='personal-info.html'">Apply Now</button>
+    </section>
+
+    <!-- FEATURES CARD -->
+    <section class="features-card">
+      <div class="features-inner">
+        <div class="features-text">
+          <h3>Minimal Requirements<br/><span class="f-accent">Maximum Efficiency</span></h3>
+          <div class="badges">
+            <span class="badge">🔒 Safe &amp; Reliable, Instant Disbursement</span>
+            <span class="badge">📊 Smart Risk Control, Accurate Loan Offers</span>
+          </div>
+        </div>
+        <img
+          src="assets/jar-coins.png"
+          alt="Coin jar" class="features-img"
+        />
+      </div>
+    </section>
+
+    <!-- WARNING BANNER -->
+    <div class="warning-banner">
+      <span class="warn-icon">⚠️</span>
+      <p class="warn-text">
+        <strong>Payments must ONLY be made through official channels in this App.</strong>
+        Payments made outside these channels will not be recognised.
+      </p>
+    </div>
+
+    <!-- INFO BLOCK -->
+    <section class="info-block">
+      <div class="info-text-wrap">
+        <p>PesaIn, a mobile loan app, provides millions of users with a simple, safe, and smart lending experience.</p>
+        <p>PesaIn meets users' financial needs and offers flexible support for both employees and self-employed individuals.</p>
+        <p class="app-req">Application Requirements: Kenyan Users Aged <strong>18–60</strong>. Please read our <a href="#">Privacy Policy</a> for more.</p>
+      </div>
+      <div class="info-logo-chip">
+        <div class="mini-logo">P</div>
+        <span>PesaIn</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom-nav">
+    <button class="nav-item active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3" width="20" height="14" rx="2"/>
+        <line x1="8" y1="21" x2="16" y2="21"/>
+        <line x1="12" y1="17" x2="12" y2="21"/>
+      </svg>
+      <span>Loans</span>
+    </button>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+
+
+  <script src="script.js"></script>
+</body>
+</html>

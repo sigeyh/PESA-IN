@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PesaIn – Work and Income</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body class="app-shell form-page">
+
+  <!-- HEADER -->
+  <header class="form-header">
+    <button class="back-btn" onclick="window.location.href='index.html'" aria-label="Go back">
+      <svg width="20" height="20" fill="none" stroke="#222" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+    <h1 class="form-header-title">Work and Income</h1>
+    <div class="form-header-spacer"></div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="app-main form-main">
+
+    <!-- Disclaimer -->
+    <p class="form-disclaimer">We will only use it for loan approval and not for other purpose.</p>
+
+    <!-- PROGRESS -->
+    <div class="progress-wrapper">
+      <div class="progress-track">
+        <div class="progress-fill pf-55"></div>
+        <div class="progress-node done pn-0">
+          <span class="node-label">Unlock 50%</span>
+        </div>
+        <div class="progress-node active pn-50">
+          <span class="node-label">Unlock 80%</span>
+        </div>
+        <div class="progress-node pn-100">
+          <span class="node-label">Unlock 100%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <form id="workForm" class="info-form" novalidate>
+
+      <div class="field-group">
+        <label class="field-label" for="occupationBtn">Occupation</label>
+        <button type="button" class="select-row" id="occupationBtn">
+          <span class="select-placeholder" id="occupationVal">Occupation</span>
+          <svg width="18" height="18" fill="none" stroke="#aaa" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="incomeBtn">Monthly Income Range</label>
+        <button type="button" class="select-row" id="incomeBtn">
+          <span class="select-placeholder" id="incomeVal">Monthly Income Range</span>
+          <svg width="18" height="18" fill="none" stroke="#aaa" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="residentialBtn">Residential Status</label>
+        <button type="button" class="select-row" id="residentialBtn">
+          <span class="select-placeholder" id="residentialVal">Residential Status</span>
+          <svg width="18" height="18" fill="none" stroke="#aaa" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="loansBtn">Do you have any outstanding loans</label>
+        <button type="button" class="select-row" id="loansBtn">
+          <span class="select-placeholder" id="loansVal">Do you have any outstanding loans</span>
+          <svg width="18" height="18" fill="none" stroke="#aaa" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="email">Email Address <span class="optional">(Optional)</span></label>
+        <input type="email" class="text-input" id="email" name="email" placeholder="Email Address"/>
+      </div>
+
+      <button type="submit" class="next-btn">Next (2/3)</button>
+    </form>
+  </main>
+
+  <!-- BOTTOM SHEET (Select options) -->
+  <div class="sheet-overlay hidden" id="sheetOverlay" onclick="closeSheet()">
+    <div class="bottom-sheet" id="bottomSheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <h4 class="sheet-title" id="sheetTitle">Select an option</h4>
+      <ul class="sheet-options" id="sheetOptions"></ul>
+    </div>
+  </div>
+
+  <script src="work-income.js"></script>
+</body>
+</html>

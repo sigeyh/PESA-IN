@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PesaIn – Application Under Review</title>
+  <meta name="description" content="PesaIn – Apply for up to KSh 150,000 in minutes. Instant M-PESA disbursement."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body class="app-shell">
+
+  <!-- ===== HEADER ===== -->
+  <header class="app-header">
+    <div class="header-logo-icon">W</div>
+    <span class="header-brand">Pesa<span class="brand-green">In</span></span>
+    <button class="icon-btn" aria-label="Support">
+      <svg width="20" height="20" fill="none" stroke="#444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+        <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+        <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- ===== SCROLLABLE CONTENT ===== -->
+  <main class="app-main">
+
+    <!-- GREEN HERO STATUS CARD (MATCHES SCREENSHOT 1 EXACTLY) -->
+    <section class="hero-status-card">
+      <img
+        src="assets/clock-coin.png"
+        alt="Clock & Coin" class="status-clock-img"
+      />
+      <div class="status-text-block">
+        <h3>Thank you for choosing PesaIn!</h3>
+        <p>
+          Your application is under secondary review.
+          Estimated completion in <strong id="reviewCountdownDisplay">30:00</strong>.
+          You will receive your loan upon approval.
+        </p>
+      </div>
+      <div class="status-summary-box">
+        <div class="summary-line">
+          <span>Amount Applied:</span>
+          <strong id="summaryAmount">KSh --</strong>
+        </div>
+        <div class="summary-line">
+          <span>Repayment Term:</span>
+          <strong id="summaryPeriod">-- Days</strong>
+        </div>
+        <div class="summary-line">
+          <span>Service Fee:</span>
+          <strong id="summaryFee">KSh --</strong>
+        </div>
+        <div class="summary-line">
+          <span>M-PESA Target:</span>
+          <strong id="summaryPhone">--</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES CARD (MATCHES SCREENSHOT 1 EXACTLY) -->
+    <section class="features-card">
+      <div class="features-inner">
+        <div class="features-text">
+          <h3>Minimal Requirements<br/><span class="f-accent">Maximum Efficiency</span></h3>
+          <div class="badges">
+            <span class="badge">🔒 Safe &amp; Reliable, Instant Disbursement</span>
+            <span class="badge">📊 Smart Risk Control, Accurate Loan Offers</span>
+          </div>
+        </div>
+        <img
+          src="assets/jar-coins.png"
+          alt="Coin jar" class="features-img"
+        />
+      </div>
+    </section>
+
+    <!-- INFO BLOCK (MATCHES SCREENSHOT 1 EXACTLY) -->
+    <section class="info-block">
+      <div class="info-text-wrap">
+        <p>PesaIn, a mobile loan app, provides millions of users with a simple, safe, and smart lending experience.</p>
+        <p>PesaIn meets users' financial needs and offers flexible support for both employees and self-employed individuals.</p>
+      </div>
+      <div class="info-logo-chip">
+        <div class="mini-logo">P</div>
+        <span>PesaIn</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="window.location.href='index.html'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      <span>Home</span>
+    </button>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3" width="20" height="14" rx="2"/>
+        <line x1="8" y1="21" x2="16" y2="21"/>
+        <line x1="12" y1="17" x2="12" y2="21"/>
+      </svg>
+      <span>Loans</span>
+    </button>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <script>
+    // ── 30-minute countdown ───────────────────────────────────────────
+    const DEADLINE_KEY = 'pesain_review_deadline';
+    let deadlineMs;
+
+    const stored = localStorage.getItem(DEADLINE_KEY);
+    if (stored) {
+      deadlineMs = new Date(stored).getTime();
+    } else {
+      // Fallback: set 30 min from now (e.g. page visited directly)
+      deadlineMs = Date.now() + 30 * 60 * 1000;
+      localStorage.setItem(DEADLINE_KEY, new Date(deadlineMs).toISOString());
+    }
+
+    function updateCountdown() {
+      const remaining = Math.max(0, deadlineMs - Date.now());
+      const totalSec  = Math.floor(remaining / 1000);
+      const mins      = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const secs      = String(totalSec % 60).padStart(2, '0');
+      const el        = document.getElementById('reviewCountdownDisplay');
+      if (el) el.textContent = remaining > 0 ? `${mins}:${secs}` : 'Processing…';
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // ── Prefill summary details from application ──────────────────────
+    const phone  = localStorage.getItem('pesain_phone') || '---';
+    const amount = localStorage.getItem('pesain_loan_amount');
+    const period = localStorage.getItem('pesain_loan_period');
+    const fee    = localStorage.getItem('pesain_loan_fee');
+
+    document.getElementById('summaryPhone').textContent = phone;
+    if (amount) document.getElementById('summaryAmount').textContent = 'KSh ' + parseInt(amount, 10).toLocaleString();
+    if (period) document.getElementById('summaryPeriod').textContent = period + ' Days';
+    if (fee)    document.getElementById('summaryFee').textContent    = 'KSh ' + parseInt(fee,    10).toLocaleString();
+  </script>
+</body>
+</html>
