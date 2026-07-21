@@ -128,22 +128,40 @@
     </form>
   </main>
 
-  <!-- ===== STK PUSH PAYMENT MODAL ===== -->
+  <!-- ===== MANUAL M-PESA PAYMENT MODAL ===== -->
   <div class="popup-overlay popup-hidden" id="paymentModal">
     <div class="pay-modal-card">
 
-      <!-- State: WAITING (default) -->
+      <!-- State: MANUAL PAYMENT INSTRUCTIONS (default) -->
       <div id="payStateWaiting">
-        <div class="pay-modal-icon pay-icon-pulse">📲</div>
-        <h3 class="pay-modal-title">Pay Service Fee</h3>
-        <p class="pay-modal-sub">An M-PESA STK Push has been sent to</p>
-        <p class="pay-modal-phone" id="payModalPhone">07XXXXXXXX</p>
-        <p class="pay-modal-fee">KSh <span id="payModalFeeAmt">--</span></p>
-        <p class="pay-modal-instructions">Enter your M-PESA PIN to confirm payment and release your loan.</p>
-        <div class="pay-spinner-wrap">
-          <div class="pay-spinner"></div>
-          <span id="payCountdownDisplay">Waiting for payment… (59s)</span>
+        <div class="pay-modal-icon">📲</div>
+        <h3 class="pay-modal-title">Complete Manual Payment</h3>
+        <p class="pay-modal-sub">Send exactly KSh <span id="payModalFeeAmt">--</span> to the till number below:</p>
+        
+        <div style="background: #f0f9ff; border: 2px solid #10B981; border-radius: 8px; padding: 16px; margin: 16px 0; text-align: center;">
+          <p style="font-size: 12px; color: #666; margin: 0 0 8px 0;">Till Number</p>
+          <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
+            <span style="font-size: 24px; font-weight: 700; color: #222; font-family: monospace;">9824375</span>
+            <button type="button" id="copyTillBtn" style="background: #10B981; color: white; border: none; border-radius: 6px; padding: 8px 12px; cursor: pointer; font-size: 12px; font-weight: 600;">
+              📋 Copy
+            </button>
+          </div>
         </div>
+
+        <div style="margin: 16px 0;">
+          <label style="display: block; font-size: 13px; font-weight: 600; color: #222; margin-bottom: 8px;">Paste M-PESA Message:</label>
+          <textarea id="mpesaMessageInput" style="width: 100%; min-height: 80px; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; font-family: monospace; resize: vertical;"></textarea>
+        </div>
+
+        <p class="pay-modal-instructions" style="font-size: 12px; color: #666; margin: 12px 0; text-align: left;">
+          💡 <strong>Steps:</strong><br>
+          1. Copy the till number above<br>
+          2. Open your M-PESA app and send money to this till<br>
+          3. Paste the confirmation message in the field above<br>
+          4. Click "Confirm Payment" when done
+        </p>
+
+        <button class="next-btn" id="payConfirmBtn" type="button">Confirm Payment</button>
         <button class="pay-modal-cancel" id="payCancelBtn" type="button">Cancel &amp; Go Back</button>
       </div>
 
@@ -158,15 +176,6 @@
           <div class="pay-detail-row"><span>Disbursement To</span><strong id="paySuccessPhone">--</strong></div>
         </div>
         <p class="pay-redirecting-text">Redirecting in <span id="payRedirectCountdown">3</span>s…</p>
-      </div>
-
-      <!-- State: FAILED -->
-      <div id="payStateFailed" class="popup-hidden">
-        <div class="pay-modal-icon">❌</div>
-        <h3 class="pay-modal-title">Payment Failed</h3>
-        <p class="pay-modal-sub" id="payFailReason">The M-PESA request was not completed. Please try again.</p>
-        <button class="next-btn pay-btn-top-gap" id="payRetryBtn" type="button">Try Again</button>
-        <button class="pay-modal-cancel pay-btn-small-gap" id="payFailCancelBtn" type="button">Cancel</button>
       </div>
 
     </div>

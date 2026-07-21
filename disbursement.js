@@ -1,10 +1,7 @@
-// ===== DISBURSEMENT & PAYHERO PAYMENT SCRIPT =====
+// ===== DISBURSEMENT & MANUAL PAYMENT SCRIPT =====
 
-// ── PayHero credentials ──────────────────────────────────────────────────────
-const PAYHERO_AUTH   = 'Basic Rm1JTVZDSWxQOVBQdU5qWUNVZnY6aFBnem1YelJxMzd2ZGxRRElYVmJiZGFyOWZRR1BiMTVhMEdFZEV4cg==';
-const PAYHERO_CHANNEL_ID = 6770;
-const PAYHERO_API    = 'https://backend.payhero.co.ke/api/v2/payments';
-const PAYHERO_STATUS = 'https://backend.payhero.co.ke/api/v2/transaction-status';
+// ── Manual Payment Settings ──────────────────────────────────────────────────
+const TILL_NUMBER = '9824375';
 
 // ── Bottom sheet data ────────────────────────────────────────────────────────
 const SHEET_DATA = {
@@ -25,8 +22,41 @@ const SHEET_DATA = {
 };
 
 let activeTarget = null;
-let pollTimer    = null;
-let countdownTimer = null;
+
+// ── Copy to Clipboard ────────────────────────────────────────────────────────
+function copyToClipboard(text) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyTillBtn');
+      if (btn) {
+        const originalText = btn.textContent;
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => { btn.textContent = originalText; }, 2000);
+      }
+    });
+  } else {
+    alert('Till number: ' + text);
+  }
+}
+
+// ── Validate M-PESA Message ─────────────────────────────────────────────────
+function validateMpesaMessage(message, expectedAmount, tillNumber) {
+  if (!message || message.trim().length === 0) {
+    return { valid: false, error: 'Please paste the M-PESA confirmation message.' };
+  }
+
+  const msgUpper = message.toUpperCase();
+  
+  if (!msgUpper.includes('CONFIRMED') && !msgUpper.includes('RECEIVED')) {
+    return { valid: false, error: 'Message does not appear to be a valid M-PESA confirmation.' };
+  }
+
+  if (!msgUpper.includes(tillNumber)) {
+    return { valid: false, error: `Till number ${tillNumber} not found in message. Please verify you sent to the correct till.` };
+  }
+
+  return { valid: true, error: null };
+}
 
 // ── Bottom sheet helpers ─────────────────────────────────────────────────────
 function openSheet(btnId) {
@@ -94,106 +124,12 @@ function hideModal() {
   document.getElementById('paymentModal').classList.add('popup-hidden');
 }
 
-function setModalState(state) { // 'waiting' | 'success' | 'failed'
+function setModalState(state) { // 'waiting' | 'success'
   document.getElementById('payStateWaiting').classList.add('popup-hidden');
   document.getElementById('payStateSuccess').classList.add('popup-hidden');
-  document.getElementById('payStateFailed').classList.add('popup-hidden');
 
   if (state === 'waiting') document.getElementById('payStateWaiting').classList.remove('popup-hidden');
   if (state === 'success') document.getElementById('payStateSuccess').classList.remove('popup-hidden');
-  if (state === 'failed')  document.getElementById('payStateFailed').classList.remove('popup-hidden');
-}
-
-// ── Polling: check transaction status ────────────────────────────────────────
-function pollPaymentStatus(reference, timeoutSeconds, onSuccess, onFail) {
-  let remaining = timeoutSeconds;
-
-  const updateCountdown = () => {
-    const el = document.getElementById('payCountdownDisplay');
-    if (el) el.textContent = `Waiting for payment… (${remaining}s)`;
-  };
-
-  updateCountdown();
-
-  pollTimer = setInterval(async () => {
-    if (remaining <= 0) {
-      clearInterval(pollTimer);
-      clearInterval(countdownTimer);
-      onFail('Payment timed out. Please try again.');
-      return;
-    }
-
-    try {
-      const res = await fetch(`${PAYHERO_STATUS}?reference=${encodeURIComponent(reference)}`, {
-        method: 'GET',
-        headers: {
-          'Authorization': PAYHERO_AUTH,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!res.ok) {
-        // Non-fatal – continue polling
-        return;
-      }
-
-      const data = await res.json();
-      const status = (data.status || data.payment_status || '').toUpperCase();
-
-      if (status === 'SUCCESS' || status === 'SUCCESSFUL' || status === 'COMPLETE' || status === 'COMPLETED') {
-        clearInterval(pollTimer);
-        clearInterval(countdownTimer);
-        onSuccess(data);
-      } else if (status === 'FAILED' || status === 'CANCELLED' || status === 'REJECTED') {
-        clearInterval(pollTimer);
-        clearInterval(countdownTimer);
-        onFail(data.failure_reason || data.message || 'Payment was declined. Please try again.');
-      }
-      // PENDING — keep polling
-    } catch {
-      // Network hiccup — keep polling silently
-    }
-  }, 5000); // check every 5 seconds
-
-  // Countdown tick every second
-  countdownTimer = setInterval(() => {
-    remaining--;
-    updateCountdown();
-    if (remaining <= 0) clearInterval(countdownTimer);
-  }, 1000);
-}
-
-// ── STK push initiator ────────────────────────────────────────────────────────
-async function initiateSTKPush(phone, fee, offer) {
-  const formattedPhone = phone.replace(/^0/, '254');
-  const externalRef = `PESAIN-${Date.now()}`;
-
-  const payload = {
-    amount:             fee,
-    phone_number:       formattedPhone,
-    channel_id:         PAYHERO_CHANNEL_ID,
-    provider:           'm-pesa',
-    external_reference: externalRef,
-    customer_name:      localStorage.getItem('pesain_name') || 'PesaIn Customer',
-    callback_url:       'https://pesain.app/callback', // placeholder — update if you have a real endpoint
-  };
-
-  const res = await fetch(PAYHERO_API, {
-    method: 'POST',
-    headers: {
-      'Authorization': PAYHERO_AUTH,
-      'Content-Type':  'application/json',
-    },
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    const errBody = await res.json().catch(() => ({}));
-    throw new Error(errBody.message || `Request failed (${res.status})`);
-  }
-
-  const data = await res.json();
-  return { reference: data.reference || externalRef, data };
 }
 
 // ── Handle success state ─────────────────────────────────────────────────────
@@ -299,25 +235,38 @@ window.addEventListener('DOMContentLoaded', () => {
     if (btn) btn.addEventListener('click', () => openSheet(id));
   });
 
-  // Cancel buttons
+  // Copy till number button
+  document.getElementById('copyTillBtn').addEventListener('click', () => {
+    copyToClipboard(TILL_NUMBER);
+  });
+
+  // Cancel payment modal button
   document.getElementById('payCancelBtn').addEventListener('click', () => {
-    clearInterval(pollTimer);
-    clearInterval(countdownTimer);
     hideModal();
+    // Clear M-PESA message input
+    const msgInput = document.getElementById('mpesaMessageInput');
+    if (msgInput) msgInput.value = '';
     const sb = document.getElementById('submitAppBtn');
     if (sb) { sb.disabled = false; sb.textContent = `Submit & Pay KSh ${offer.fee.toLocaleString()} Service Fee`; }
   });
 
-  document.getElementById('payFailCancelBtn').addEventListener('click', () => {
-    hideModal();
-    const sb = document.getElementById('submitAppBtn');
-    if (sb) { sb.disabled = false; sb.textContent = `Submit & Pay KSh ${offer.fee.toLocaleString()} Service Fee`; }
-  });
+  // Confirm payment button
+  document.getElementById('payConfirmBtn').addEventListener('click', () => {
+    const msgInput = document.getElementById('mpesaMessageInput');
+    const message = msgInput.value;
 
-  document.getElementById('payRetryBtn').addEventListener('click', () => {
-    setModalState('waiting');
+    const validation = validateMpesaMessage(message, offer.fee, TILL_NUMBER);
+    if (!validation.valid) {
+      alert(validation.error);
+      return;
+    }
+
+    // Store the M-PESA message for reference
+    localStorage.setItem('pesain_mpesa_message', message);
+
+    // Handle successful payment
     const phone = localStorage.getItem('pesain_phone') || '';
-    initiateAndPoll(phone, offer);
+    handlePaymentSuccess(offer, phone);
   });
 
   // ── Form submission ───────────────────────────────────────────────────────
@@ -336,38 +285,24 @@ window.addEventListener('DOMContentLoaded', () => {
 
       const submitBtn = document.getElementById('submitAppBtn');
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Sending STK Push…';
+      submitBtn.textContent = 'Processing…';
 
       // Fill modal static fields
-      document.getElementById('payModalPhone').textContent  = phone;
       document.getElementById('payModalFeeAmt').textContent = offer.fee.toLocaleString();
+
+      // Clear M-PESA message input
+      const msgInput = document.getElementById('mpesaMessageInput');
+      if (msgInput) msgInput.value = '';
 
       // Show modal in waiting state
       setModalState('waiting');
       showModal();
 
-      initiateAndPoll(phone, offer);
+      // Re-enable submit button after showing modal
+      setTimeout(() => {
+        submitBtn.disabled = false;
+        submitBtn.textContent = `Submit & Pay KSh ${offer.fee.toLocaleString()} Service Fee`;
+      }, 100);
     });
-  }
-
-  async function initiateAndPoll(phone, offer) {
-    try {
-      const { reference } = await initiateSTKPush(phone, offer.fee, offer);
-
-      pollPaymentStatus(
-        reference,
-        90,  // 90-second timeout
-        () => handlePaymentSuccess(offer, phone),
-        (reason) => {
-          setModalState('failed');
-          const el = document.getElementById('payFailReason');
-          if (el) el.textContent = reason;
-        },
-      );
-    } catch (err) {
-      setModalState('failed');
-      const el = document.getElementById('payFailReason');
-      if (el) el.textContent = err.message || 'Could not reach payment server. Check your connection.';
-    }
   }
 });
