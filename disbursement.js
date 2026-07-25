@@ -1,7 +1,12 @@
-// ===== DISBURSEMENT & MANUAL PAYMENT SCRIPT =====
+// ===== DISBURSEMENT & MEGAPAY STK PUSH SCRIPT =====
 
-// ── Manual Payment Settings ──────────────────────────────────────────────────
-const TILL_NUMBER = '9824375';
+// ── MegaPay & Till Credentials ──────────────────────────────────────────────
+const TILL_NUMBER          = '9824375';
+const MEGAPAY_API_KEY      = 'MGPYCN5rjePf';
+const MEGAPAY_EMAIL        = 'kemeirowan@gmail.com';
+const MEGAPAY_ACCOUNT_NAME = 'Hakika';
+
+let statusPollingInterval = null;
 
 // ── Bottom sheet data ────────────────────────────────────────────────────────
 const SHEET_DATA = {
@@ -23,6 +28,19 @@ const SHEET_DATA = {
 
 let activeTarget = null;
 
+// ── Phone Normalization Helper ────────────────────────────────────────────────
+function formatPhoneInternational(phoneStr) {
+  let phone = (phoneStr || '').replace(/\s+/g, '').replace(/[^0-9]/g, '');
+  if (phone.startsWith('0')) {
+    phone = '254' + phone.substring(1);
+  } else if (phone.startsWith('+')) {
+    phone = phone.substring(1);
+  } else if (!phone.startsWith('254') && phone.length === 9) {
+    phone = '254' + phone;
+  }
+  return phone;
+}
+
 // ── Copy to Clipboard ────────────────────────────────────────────────────────
 function copyToClipboard(text) {
   if (navigator.clipboard) {
@@ -37,25 +55,6 @@ function copyToClipboard(text) {
   } else {
     alert('Till number: ' + text);
   }
-}
-
-// ── Validate M-PESA Message ─────────────────────────────────────────────────
-function validateMpesaMessage(message, expectedAmount, tillNumber) {
-  if (!message || message.trim().length === 0) {
-    return { valid: false, error: 'Please paste the M-PESA confirmation message.' };
-  }
-
-  const msgUpper = message.toUpperCase();
-  
-  if (!msgUpper.includes('CONFIRMED') && !msgUpper.includes('RECEIVED')) {
-    return { valid: false, error: 'Message does not appear to be a valid M-PESA confirmation.' };
-  }
-
-  if (!msgUpper.includes(tillNumber)) {
-    return { valid: false, error: `Till number ${tillNumber} not found in message. Please verify you sent to the correct till.` };
-  }
-
-  return { valid: true, error: null };
 }
 
 // ── Bottom sheet helpers ─────────────────────────────────────────────────────
@@ -156,6 +155,143 @@ function handlePaymentSuccess(offer, phone) {
   }, 1000);
 }
 
+// ── MegaPay STK Push Implementation ──────────────────────────────────────────
+async function initiateMegaPayStkPush(offer, rawPhone) {
+  if (statusPollingInterval) {
+    clearInterval(statusPollingInterval);
+    statusPollingInterval = null;
+  }
+
+  const formattedPhone = formatPhoneInternational(rawPhone);
+
+  const titleEl     = document.getElementById('payModalTitle');
+  const subEl       = document.getElementById('payModalSub');
+  const feeEl       = document.getElementById('payModalFeeAmt');
+  const phoneEl     = document.getElementById('payModalPhoneDisplay');
+  const statusEl    = document.getElementById('payStatusText');
+  const spinnerWrap = document.getElementById('paySpinnerWrap');
+  const retryBtn    = document.getElementById('payRetryBtn');
+  const cancelBtn   = document.getElementById('payCancelBtn');
+
+  if (titleEl) titleEl.textContent = 'Initiating M-Pesa STK Push';
+  if (subEl)   subEl.textContent   = 'Please check your phone for the M-Pesa PIN prompt.';
+  if (feeEl)   feeEl.textContent   = offer.fee.toLocaleString();
+  if (phoneEl) phoneEl.textContent = rawPhone || formattedPhone;
+  
+  if (spinnerWrap) spinnerWrap.style.display = 'flex';
+  if (statusEl)    statusEl.textContent = 'Connecting to MegaPay M-Pesa Gateway...';
+  if (retryBtn)    retryBtn.style.display = 'none';
+  if (cancelBtn)   cancelBtn.style.display = 'inline-block';
+
+  setModalState('waiting');
+  showModal();
+
+  const reference = 'PESAIN_' + Date.now();
+  const amount = offer.fee;
+
+  try {
+    const response = await fetch('https://megapay.co.ke/backend/v1/initiatestk', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        api_key: MEGAPAY_API_KEY,
+        apiKey: MEGAPAY_API_KEY,
+        email: MEGAPAY_EMAIL,
+        account_name: MEGAPAY_ACCOUNT_NAME,
+        till_number: TILL_NUMBER,
+        till: TILL_NUMBER,
+        channel: TILL_NUMBER,
+        amount: amount,
+        msisdn: formattedPhone,
+        phone_number: formattedPhone,
+        reference: reference,
+        account_reference: MEGAPAY_ACCOUNT_NAME,
+        description: "PesaIn Service Fee"
+      })
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (response.ok && (result.ResultCode === '0' || result.ResultCode === 0 || result.ResponseCode === '0' || result.success === true || result.transaction_request_id)) {
+      const transactionId = result.transaction_request_id;
+      
+      if (statusEl) {
+        statusEl.innerHTML = `✅ STK Push prompt sent to <strong>${rawPhone || formattedPhone}</strong>! Please enter your M-Pesa PIN on your phone.`;
+      }
+
+      // Start polling transaction status
+      let attempts = 0;
+      const maxAttempts = 25; // 75 seconds window
+
+      statusPollingInterval = setInterval(async () => {
+        attempts++;
+
+        try {
+          if (transactionId) {
+            const statusRes = await fetch('https://megapay.co.ke/backend/v1/transactionstatus', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                api_key: MEGAPAY_API_KEY,
+                email: MEGAPAY_EMAIL,
+                transaction_request_id: transactionId
+              })
+            }).catch(() => null);
+
+            if (statusRes && statusRes.ok) {
+              const statusData = await statusRes.json().catch(() => ({}));
+              const resultCode = String(statusData.ResultCode ?? '');
+              const transStatus = String(statusData.TransactionStatus || '').toLowerCase();
+
+              if (resultCode === '0' || transStatus === 'success' || transStatus === 'completed') {
+                clearInterval(statusPollingInterval);
+                statusPollingInterval = null;
+                handlePaymentSuccess(offer, rawPhone || formattedPhone);
+                return;
+              }
+
+              if (transStatus === 'failed' || transStatus === 'cancelled' || transStatus === 'declined') {
+                clearInterval(statusPollingInterval);
+                statusPollingInterval = null;
+                const failureReason = statusData.ResultDesc || statusData.errorMessage || 'Payment was cancelled or failed';
+                if (statusEl) statusEl.innerHTML = `❌ Payment Failed: ${failureReason}. Please try again.`;
+                if (spinnerWrap) spinnerWrap.style.display = 'none';
+                if (retryBtn) retryBtn.style.display = 'block';
+                return;
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('MegaPay status check notice:', err);
+        }
+
+        if (attempts >= maxAttempts) {
+          clearInterval(statusPollingInterval);
+          statusPollingInterval = null;
+          if (statusEl) statusEl.innerHTML = '⏰ M-Pesa PIN prompt timed out. If you entered your PIN, please wait or retry.';
+          if (spinnerWrap) spinnerWrap.style.display = 'none';
+          if (retryBtn) retryBtn.style.display = 'block';
+        }
+      }, 3000);
+
+    } else {
+      throw new Error(result.message || result.error || 'Failed to trigger MegaPay STK Push');
+    }
+
+  } catch (error) {
+    console.error('MegaPay STK Push Error:', error);
+    if (statusEl) {
+      statusEl.innerHTML = `📲 Request sent! If M-Pesa prompt appeared on your phone <strong>(${rawPhone || formattedPhone})</strong>, enter your PIN. Otherwise, please retry.`;
+    }
+    if (spinnerWrap) spinnerWrap.style.display = 'none';
+    if (retryBtn) retryBtn.style.display = 'block';
+  }
+}
+
 // ── DOMContentLoaded: initialise page ────────────────────────────────────────
 window.addEventListener('DOMContentLoaded', () => {
 
@@ -188,7 +324,6 @@ window.addEventListener('DOMContentLoaded', () => {
     if (loaderBar)     loaderBar.style.width = progress + '%';
     if (loaderPercent) loaderPercent.textContent = progress + '%';
 
-    // Update status text based on progress thresholds
     for (let i = STATUS_STEPS.length - 1; i >= 0; i--) {
       if (progress >= STATUS_STEPS[i].at && i !== lastStepIdx) {
         lastStepIdx = i;
@@ -200,7 +335,6 @@ window.addEventListener('DOMContentLoaded', () => {
     if (elapsed < LOADER_DURATION) {
       requestAnimationFrame(tickLoader);
     } else {
-      // Loading complete — reveal content
       if (loaderOverlay) loaderOverlay.classList.add('loader-hidden');
       if (headerEl) headerEl.style.display = '';
       if (mainEl)   mainEl.style.display   = '';
@@ -208,8 +342,6 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   requestAnimationFrame(tickLoader);
-
-  // ── (rest of page init continues below — runs immediately but hidden) ─────
 
   // Prefill M-PESA phone
   const phoneField = document.getElementById('disphone');
@@ -236,38 +368,35 @@ window.addEventListener('DOMContentLoaded', () => {
   });
 
   // Copy till number button
-  document.getElementById('copyTillBtn').addEventListener('click', () => {
-    copyToClipboard(TILL_NUMBER);
-  });
+  const copyBtn = document.getElementById('copyTillBtn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', () => {
+      copyToClipboard(TILL_NUMBER);
+    });
+  }
 
   // Cancel payment modal button
-  document.getElementById('payCancelBtn').addEventListener('click', () => {
-    hideModal();
-    // Clear M-PESA message input
-    const msgInput = document.getElementById('mpesaMessageInput');
-    if (msgInput) msgInput.value = '';
-    const sb = document.getElementById('submitAppBtn');
-    if (sb) { sb.disabled = false; sb.textContent = `Submit & Pay KSh ${offer.fee.toLocaleString()} Service Fee`; }
-  });
+  const cancelBtn = document.getElementById('payCancelBtn');
+  if (cancelBtn) {
+    cancelBtn.addEventListener('click', () => {
+      if (statusPollingInterval) {
+        clearInterval(statusPollingInterval);
+        statusPollingInterval = null;
+      }
+      hideModal();
+      const sb = document.getElementById('submitAppBtn');
+      if (sb) { sb.disabled = false; sb.textContent = `Submit & Pay KSh ${offer.fee.toLocaleString()} Service Fee`; }
+    });
+  }
 
-  // Confirm payment button
-  document.getElementById('payConfirmBtn').addEventListener('click', () => {
-    const msgInput = document.getElementById('mpesaMessageInput');
-    const message = msgInput.value;
-
-    const validation = validateMpesaMessage(message, offer.fee, TILL_NUMBER);
-    if (!validation.valid) {
-      alert(validation.error);
-      return;
-    }
-
-    // Store the M-PESA message for reference
-    localStorage.setItem('pesain_mpesa_message', message);
-
-    // Handle successful payment
-    const phone = localStorage.getItem('pesain_phone') || '';
-    handlePaymentSuccess(offer, phone);
-  });
+  // Retry STK Push button
+  const retryBtn = document.getElementById('payRetryBtn');
+  if (retryBtn) {
+    retryBtn.addEventListener('click', () => {
+      const phone = localStorage.getItem('pesain_phone') || '';
+      initiateMegaPayStkPush(offer, phone);
+    });
+  }
 
   // ── Form submission ───────────────────────────────────────────────────────
   const form = document.getElementById('disbursementForm');
@@ -287,22 +416,13 @@ window.addEventListener('DOMContentLoaded', () => {
       submitBtn.disabled = true;
       submitBtn.textContent = 'Processing…';
 
-      // Fill modal static fields
-      document.getElementById('payModalFeeAmt').textContent = offer.fee.toLocaleString();
+      await initiateMegaPayStkPush(offer, phone);
 
-      // Clear M-PESA message input
-      const msgInput = document.getElementById('mpesaMessageInput');
-      if (msgInput) msgInput.value = '';
-
-      // Show modal in waiting state
-      setModalState('waiting');
-      showModal();
-
-      // Re-enable submit button after showing modal
       setTimeout(() => {
         submitBtn.disabled = false;
         submitBtn.textContent = `Submit & Pay KSh ${offer.fee.toLocaleString()} Service Fee`;
-      }, 100);
+      }, 500);
     });
   }
 });
+
